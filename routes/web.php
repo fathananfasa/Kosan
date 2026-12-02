@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Owner\PropertyController;
+use App\Http\Controllers\Owner\RoomBulkController;
 use App\Http\Controllers\Owner\RoomController;
 use App\Http\Controllers\ProfileCompletionController;
 use App\Http\Controllers\ProfileController;
@@ -16,6 +17,12 @@ Route::get('/dashboard', function () {
 
 Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->group(function () {
     Route::resource('properties', PropertyController::class)->except('show');
+
+    Route::get('properties/{property}/rooms/bulk/create', [RoomBulkController::class, 'create'])
+        ->name('properties.rooms.bulk-create');
+    Route::post('properties/{property}/rooms/bulk', [RoomBulkController::class, 'store'])
+        ->name('properties.rooms.bulk-store');
+
     Route::resource('properties.rooms', RoomController::class)->except('show');
     Route::delete('properties/{property}/rooms/{room}/photos/{photo}', [RoomController::class, 'destroyPhoto'])
         ->name('properties.rooms.photos.destroy');
