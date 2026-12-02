@@ -79,6 +79,22 @@ class ProfileTest extends TestCase
         $this->assertNull($user->fresh());
     }
 
+    public function test_google_account_can_delete_account_without_password(): void
+    {
+        $user = User::factory()->create(['password' => null]);
+
+        $response = $this
+            ->actingAs($user)
+            ->delete('/profile');
+
+        $response
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/');
+
+        $this->assertGuest();
+        $this->assertNull($user->fresh());
+    }
+
     public function test_correct_password_must_be_provided_to_delete_account(): void
     {
         $user = User::factory()->create();

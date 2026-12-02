@@ -73,6 +73,12 @@ class GoogleAuthController extends Controller
         }
 
         if (! $user) {
+            if ($email === null) {
+                return redirect()
+                    ->route('login')
+                    ->withErrors(['email' => 'Akun Google tidak mengirim alamat email. Silakan coba lagi.']);
+            }
+
             $user = User::create([
                 'name' => $googleUser->getName() ?? $googleUser->getNickname() ?? 'Pengguna Google',
                 'email' => $email,

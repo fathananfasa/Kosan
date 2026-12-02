@@ -42,9 +42,11 @@ class ProfileController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
-        $request->validateWithBag('userDeletion', [
-            'password' => ['required', 'current_password'],
-        ]);
+        $rules = $request->user()->password === null
+            ? []
+            : ['password' => ['required', 'current_password']];
+
+        $request->validateWithBag('userDeletion', $rules);
 
         $user = $request->user();
 

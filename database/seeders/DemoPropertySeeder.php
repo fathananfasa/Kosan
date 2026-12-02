@@ -28,9 +28,12 @@ class DemoPropertySeeder extends Seeder
                 'phone' => '081200000000',
                 'role' => UserRole::Owner,
                 'password' => 'password',
-                'email_verified_at' => now(),
             ],
         );
+
+        if ($owner->email_verified_at === null) {
+            $owner->forceFill(['email_verified_at' => now()])->save();
+        }
 
         $property = Property::updateOrCreate(
             ['slug' => 'kos-demo-melati'],

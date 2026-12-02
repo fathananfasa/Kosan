@@ -83,11 +83,8 @@
                     @foreach ($room->photos as $photo)
                         <div class="rounded-md border border-gray-200 p-2">
                             <img src="{{ Storage::disk('public')->url($photo->path) }}" alt="" class="h-24 w-full rounded object-cover">
-                            <form method="POST" action="{{ route('owner.properties.rooms.photos.destroy', [$property, $room, $photo->id]) }}" class="mt-2">
-                                @csrf
-                                @method('delete')
-                                <button type="submit" class="text-xs text-red-600 hover:text-red-800">Hapus foto</button>
-                            </form>
+                            <button type="submit" form="delete-photo-{{ $photo->id }}"
+                                    class="mt-2 text-xs text-red-600 hover:text-red-800">Hapus foto</button>
                         </div>
                     @endforeach
                 </div>
@@ -100,3 +97,13 @@
         <x-primary-button>{{ $room ? 'Simpan perubahan' : 'Simpan kamar' }}</x-primary-button>
     </div>
 </form>
+
+@if ($room && $room->photos->isNotEmpty())
+    @foreach ($room->photos as $photo)
+        <form id="delete-photo-{{ $photo->id }}" method="POST"
+              action="{{ route('owner.properties.rooms.photos.destroy', [$property, $room, $photo->id]) }}">
+            @csrf
+            @method('delete')
+        </form>
+    @endforeach
+@endif

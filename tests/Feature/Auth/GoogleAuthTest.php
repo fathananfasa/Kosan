@@ -15,7 +15,7 @@ class GoogleAuthTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function fakeGoogleUser(string $id = 'google-1', string $email = 'google@example.com', bool $verified = true): SocialiteUser
+    private function fakeGoogleUser(string $id = 'google-1', ?string $email = 'google@example.com', bool $verified = true): SocialiteUser
     {
         return (new SocialiteUser)->setRaw([
             'sub' => $id,
@@ -131,5 +131,15 @@ class GoogleAuthTest extends TestCase
         $this->get('/auth/google/callback');
 
         $this->assertSame(UserRole::Tenant, User::sole()->role);
+    }
+
+    public function test_callback_without_email_does_not_create_user(): void
+    {
+        $this->mockProvider($this->fakeGoogleUser(email: null));
+
+        $this->get('/auth/google/callback')->assertRedirect(route('login', absolute: false));
+
+        $this->assertGuest();
+        $this->assertSame(0, User::count());
     }
 }

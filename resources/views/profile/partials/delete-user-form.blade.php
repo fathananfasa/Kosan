@@ -27,19 +27,21 @@
                 Setelah akun dihapus, semua data akan hilang permanen. Masukkan password untuk mengonfirmasi penghapusan akun.
             </p>
 
-            <div class="mt-6">
-                <x-input-label for="password" value="Password" class="sr-only" />
+            @if ($user->password !== null)
+                <div class="mt-6">
+                    <x-input-label for="password" value="Password" class="sr-only" />
 
-                <x-text-input
-                    id="password"
-                    name="password"
-                    type="password"
-                    class="mt-1 block w-3/4"
-                    placeholder="Password"
-                />
+                    <x-text-input
+                        id="password"
+                        name="password"
+                        type="password"
+                        class="mt-1 block w-3/4"
+                        placeholder="Password"
+                    />
 
-                <x-input-error :messages="$errors->userDeletion->get('password')" class="mt-2" />
-            </div>
+                    <x-input-error :messages="$errors->userDeletion->get('password')" class="mt-2" />
+                </div>
+            @endif
 
             <div class="mt-6 flex justify-end">
                 <x-secondary-button x-on:click="$dispatch('close')">

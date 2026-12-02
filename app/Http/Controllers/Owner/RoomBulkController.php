@@ -64,7 +64,7 @@ class RoomBulkController extends Controller
     {
         $this->authorize('update', $property);
 
-        $ids = array_map('intval', $request->input('room_ids', []));
+        $ids = array_values(array_unique(array_map('intval', $request->input('room_ids', []))));
         $price = $request->input('price_monthly');
         $action = $request->string('facilities_action')->toString();
         $facilities = array_map('intval', $request->input('facilities', []));

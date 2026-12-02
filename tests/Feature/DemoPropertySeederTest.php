@@ -22,6 +22,7 @@ class DemoPropertySeederTest extends TestCase
         $property = Property::sole();
 
         $this->assertSame($owner->id, $property->owner_id);
+        $this->assertNotNull($owner->email_verified_at);
         $this->assertTrue($property->is_published);
         $this->assertSame(15, $property->rooms()->count());
 

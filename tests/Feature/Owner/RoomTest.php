@@ -144,4 +144,37 @@ class RoomTest extends TestCase
 
         $this->assertSame(0, Room::count());
     }
+
+    public function test_owner_can_delete_a_room_photo(): void
+    {
+        Storage::fake('public');
+        $owner = User::factory()->owner()->create();
+        $property = Property::factory()->for($owner, 'owner')->create();
+        $room = Room::factory()->for($property)->create();
+        Storage::disk('public')->put('rooms/foto.jpg', 'x');
+        $photo = RoomPhoto::factory()->for($room)->create(['path' => 'rooms/foto.jpg']);
+
+        $this->actingAs($owner)
+            ->delete("/owner/properties/{$property->id}/rooms/{$room->id}/photos/{$photo->id}")
+            ->assertRedirect();
+
+        $this->assertDatabaseMissing('room_photos', ['id' => $photo->id]);
+        Storage::disk('public')->assertMissing('rooms/foto.jpg');
+    }
+
+    public function test_owner_cannot_delete_a_photo_from_another_owners_room(): void
+    {
+        Storage::fake('public');
+        $owner = User::factory()->owner()->create();
+        $foreignRoom = Room::factory()->create();
+        Storage::disk('public')->put('rooms/foto.jpg', 'x');
+        $photo = RoomPhoto::factory()->for($foreignRoom)->create(['path' => 'rooms/foto.jpg']);
+
+        $this->actingAs($owner)
+            ->delete("/owner/properties/{$foreignRoom->property_id}/rooms/{$foreignRoom->id}/photos/{$photo->id}")
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('room_photos', ['id' => $photo->id]);
+        Storage::disk('public')->assertExists('rooms/foto.jpg');
+    }
 }
