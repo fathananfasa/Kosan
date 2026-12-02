@@ -53,6 +53,8 @@
                                     </td>
                                     <td class="px-6 py-4">
                                         <div class="flex items-center justify-end gap-2">
+                                            <a href="{{ route('owner.properties.rooms.index', $property) }}"
+                                               class="text-gray-700 hover:text-gray-900">Kamar</a>
                                             <a href="{{ route('owner.properties.edit', $property) }}"
                                                class="text-indigo-600 hover:text-indigo-800">Edit</a>
 

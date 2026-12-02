@@ -10,6 +10,10 @@
                    class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-widest text-gray-700 hover:bg-gray-50">
                     Tambah Massal
                 </a>
+                <a href="{{ route('owner.properties.rooms.bulk-edit', $property) }}"
+                   class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-widest text-gray-700 hover:bg-gray-50">
+                    Ubah Massal
+                </a>
                 <a href="{{ route('owner.properties.rooms.create', $property) }}"
                    class="inline-flex items-center rounded-md bg-gray-800 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:bg-gray-700">
                     Tambah Kamar

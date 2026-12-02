@@ -20,8 +20,12 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
 
     Route::get('properties/{property}/rooms/bulk/create', [RoomBulkController::class, 'create'])
         ->name('properties.rooms.bulk-create');
+    Route::get('properties/{property}/rooms/bulk/edit', [RoomBulkController::class, 'edit'])
+        ->name('properties.rooms.bulk-edit');
     Route::post('properties/{property}/rooms/bulk', [RoomBulkController::class, 'store'])
         ->name('properties.rooms.bulk-store');
+    Route::patch('properties/{property}/rooms/bulk', [RoomBulkController::class, 'update'])
+        ->name('properties.rooms.bulk-update');
 
     Route::resource('properties.rooms', RoomController::class)->except('show');
     Route::delete('properties/{property}/rooms/{room}/photos/{photo}', [RoomController::class, 'destroyPhoto'])
