@@ -50,4 +50,9 @@ class Room extends Model
     {
         return $this->hasMany(RoomPhoto::class)->orderBy('sort');
     }
+
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class);
+    }
 }
