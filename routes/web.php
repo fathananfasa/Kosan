@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Owner\PropertyController;
 use App\Http\Controllers\ProfileCompletionController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -11,6 +12,15 @@ Route::get('/', function () {
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->group(function () {
+    Route::resource('properties', PropertyController::class)->except('show');
+    Route::patch('properties/{property}/publish', [PropertyController::class, 'publish'])
+        ->middleware('profile.complete')
+        ->name('properties.publish');
+    Route::patch('properties/{property}/unpublish', [PropertyController::class, 'unpublish'])
+        ->name('properties.unpublish');
+});
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile/complete', [ProfileCompletionController::class, 'show'])->name('profile.complete.show');
