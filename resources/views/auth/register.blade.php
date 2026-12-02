@@ -24,14 +24,14 @@
             <x-input-label value="Daftar sebagai" />
             <div class="mt-2 grid grid-cols-2 gap-3">
                 <label class="flex items-start gap-2 rounded-md border border-gray-300 p-3 cursor-pointer">
-                    <input type="radio" name="role" value="tenant" class="mt-1" @checked(old('role', 'tenant') === 'tenant')>
+                    <input type="radio" name="role" value="tenant" class="mt-1" @checked(old('role', request('role', 'tenant')) === 'tenant')>
                     <span>
                         <span class="block text-sm font-medium text-gray-800">Penyewa</span>
                         <span class="block text-xs text-gray-500">Cari dan sewa kamar</span>
                     </span>
                 </label>
                 <label class="flex items-start gap-2 rounded-md border border-gray-300 p-3 cursor-pointer">
-                    <input type="radio" name="role" value="owner" class="mt-1" @checked(old('role') === 'owner')>
+                    <input type="radio" name="role" value="owner" class="mt-1" @checked(old('role', request('role', 'tenant')) === 'owner')>
                     <span>
                         <span class="block text-sm font-medium text-gray-800">Pemilik</span>
                         <span class="block text-xs text-gray-500">Daftarkan kos atau kontrakan</span>
