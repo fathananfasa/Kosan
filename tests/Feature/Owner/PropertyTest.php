@@ -2,7 +2,10 @@
 
 namespace Tests\Feature\Owner;
 
+use App\Models\Booking;
+use App\Models\Invoice;
 use App\Models\Property;
+use App\Models\Room;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -134,5 +137,37 @@ class PropertyTest extends TestCase
             ->assertRedirect(route('owner.properties.index', absolute: false));
 
         $this->assertDatabaseMissing('properties', ['id' => $property->id]);
+    }
+
+    public function test_deleting_property_without_booking_history_removes_its_rooms(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $property = Property::factory()->for($owner, 'owner')->create();
+        $room = Room::factory()->for($property)->create();
+
+        $this->actingAs($owner)
+            ->delete("/owner/properties/{$property->id}")
+            ->assertRedirect(route('owner.properties.index', absolute: false));
+
+        $this->assertDatabaseMissing('properties', ['id' => $property->id]);
+        $this->assertDatabaseMissing('rooms', ['id' => $room->id]);
+    }
+
+    public function test_property_with_ended_booking_history_cannot_be_deleted(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $property = Property::factory()->for($owner, 'owner')->create();
+        $room = Room::factory()->for($property)->create();
+        $booking = Booking::factory()->for($room)->ended()->create();
+        $invoice = Invoice::factory()->for($booking)->create();
+
+        $this->actingAs($owner)
+            ->delete("/owner/properties/{$property->id}")
+            ->assertSessionHasErrors('property');
+
+        $this->assertDatabaseHas('properties', ['id' => $property->id]);
+        $this->assertDatabaseHas('rooms', ['id' => $room->id]);
+        $this->assertDatabaseHas('bookings', ['id' => $booking->id]);
+        $this->assertDatabaseHas('invoices', ['id' => $invoice->id]);
     }
 }

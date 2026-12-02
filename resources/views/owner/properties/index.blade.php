@@ -17,6 +17,12 @@
                 </div>
             @endif
 
+            @if ($errors->any())
+                <div class="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">
+                    {{ $errors->first() }}
+                </div>
+            @endif
+
             <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg">
                 @if ($properties->isEmpty())
                     <div class="p-6 text-gray-600">

@@ -27,6 +27,12 @@
                 Setelah akun dihapus, semua data akan hilang permanen. Masukkan password untuk mengonfirmasi penghapusan akun.
             </p>
 
+            @if ($errors->userDeletion->has('userDeletion'))
+                <div class="mt-4 rounded-md bg-red-50 p-3 text-sm text-red-700">
+                    {{ $errors->userDeletion->first('userDeletion') }}
+                </div>
+            @endif
+
             @if ($user->password !== null)
                 <div class="mt-6">
                     <x-input-label for="password" value="Password" class="sr-only" />

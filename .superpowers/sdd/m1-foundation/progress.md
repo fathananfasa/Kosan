@@ -20,3 +20,9 @@ Task 14: complete (tests: 83/83 pass; UI Indonesia; pint clean)
 
 Final review (fresh context): 1 blocking (nested photo delete form), 5 important (demo owner unverified, Google-only account deletion, Google role button, .env.example/timezone, cascade history) — blocking + 4 important fixed in 13ad6c6; cascade-history accepted per PRD §6.4 (only pending/active bookings block room deletion).
 Final suite: 87/87 pass, 299 assertions. Pint clean.
+
+Bugfix (post-M1, root cause: cascadeOnDelete chain): deletion now blocked when financial history exists.
+- Room: blocked if ANY booking exists (was only pending/active).
+- Property: blocked if any room has bookings.
+- Account: blocked if owner has property rooms with bookings, or tenant has bookings.
+- Tests added for ended-booking history preservation and allowed deletions. Final suite: 92/92 pass.

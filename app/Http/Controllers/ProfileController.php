@@ -50,6 +50,12 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
+        if ($user->hasFinancialHistory()) {
+            return back()->withErrors([
+                'userDeletion' => 'Akun ini punya properti atau riwayat booking, jadi tidak bisa dihapus. Riwayat transaksi harus tetap tersimpan.',
+            ], 'userDeletion');
+        }
+
         Auth::logout();
 
         $user->delete();

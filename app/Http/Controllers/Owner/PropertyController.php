@@ -66,6 +66,12 @@ class PropertyController extends Controller
     {
         $this->authorize('delete', $property);
 
+        if ($property->rooms()->whereHas('bookings')->exists()) {
+            return back()->withErrors([
+                'property' => 'Properti ini punya kamar dengan riwayat booking, jadi tidak bisa dihapus. Riwayat transaksi harus tetap tersimpan.',
+            ]);
+        }
+
         $property->delete();
 
         return redirect()

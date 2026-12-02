@@ -92,8 +92,10 @@ class RoomController extends Controller
     {
         $this->authorizeRoom($property, $room);
 
-        if ($room->bookings()->whereIn('status', ['pending', 'active'])->exists()) {
-            return back()->withErrors(['room' => 'Kamar dengan booking aktif tidak bisa dihapus.']);
+        if ($room->bookings()->exists()) {
+            return back()->withErrors([
+                'room' => 'Kamar ini sudah punya riwayat booking, jadi tidak bisa dihapus. Riwayat transaksi harus tetap tersimpan.',
+            ]);
         }
 
         foreach ($room->photos as $photo) {

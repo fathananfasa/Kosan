@@ -5,6 +5,7 @@ namespace Tests\Feature\Owner;
 use App\Enums\RoomStatus;
 use App\Models\Booking;
 use App\Models\Facility;
+use App\Models\Invoice;
 use App\Models\Property;
 use App\Models\Room;
 use App\Models\RoomPhoto;
@@ -110,6 +111,23 @@ class RoomTest extends TestCase
             ->assertSessionHasErrors('room');
 
         $this->assertDatabaseHas('rooms', ['id' => $room->id]);
+    }
+
+    public function test_room_with_ended_booking_history_cannot_be_deleted(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $property = Property::factory()->for($owner, 'owner')->create();
+        $room = Room::factory()->for($property)->create();
+        $booking = Booking::factory()->for($room)->ended()->create();
+        $invoice = Invoice::factory()->for($booking)->create();
+
+        $this->actingAs($owner)
+            ->delete("/owner/properties/{$property->id}/rooms/{$room->id}")
+            ->assertSessionHasErrors('room');
+
+        $this->assertDatabaseHas('rooms', ['id' => $room->id]);
+        $this->assertDatabaseHas('bookings', ['id' => $booking->id]);
+        $this->assertDatabaseHas('invoices', ['id' => $invoice->id]);
     }
 
     public function test_owner_can_delete_room_and_its_photos(): void

@@ -40,4 +40,15 @@ class User extends Authenticatable
     {
         return $this->hasMany(Property::class, 'owner_id');
     }
+
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class, 'tenant_id');
+    }
+
+    public function hasFinancialHistory(): bool
+    {
+        return $this->properties()->whereHas('rooms.bookings')->exists()
+            || $this->bookings()->exists();
+    }
 }

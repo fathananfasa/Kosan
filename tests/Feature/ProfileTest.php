@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Booking;
+use App\Models\Property;
+use App\Models\Room;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -93,6 +96,37 @@ class ProfileTest extends TestCase
 
         $this->assertGuest();
         $this->assertNull($user->fresh());
+    }
+
+    public function test_tenant_with_booking_history_cannot_delete_account(): void
+    {
+        $user = User::factory()->tenant()->create();
+        Booking::factory()->for($user, 'tenant')->create();
+
+        $response = $this
+            ->actingAs($user)
+            ->delete('/profile', ['password' => 'password']);
+
+        $response->assertSessionHasErrorsIn('userDeletion', 'userDeletion');
+
+        $this->assertNotNull($user->fresh());
+    }
+
+    public function test_owner_with_booking_history_cannot_delete_account(): void
+    {
+        $user = User::factory()->owner()->create();
+        $property = Property::factory()->for($user, 'owner')->create();
+        $room = Room::factory()->for($property)->create();
+        Booking::factory()->for($room)->create();
+
+        $response = $this
+            ->actingAs($user)
+            ->delete('/profile', ['password' => 'password']);
+
+        $response->assertSessionHasErrorsIn('userDeletion', 'userDeletion');
+
+        $this->assertNotNull($user->fresh());
+        $this->assertDatabaseHas('properties', ['id' => $property->id]);
     }
 
     public function test_correct_password_must_be_provided_to_delete_account(): void
