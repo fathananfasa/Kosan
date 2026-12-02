@@ -18,7 +18,9 @@ class BulkRoomUpdateTest extends TestCase
     {
         $owner = User::factory()->owner()->create();
         $property = Property::factory()->for($owner, 'owner')->create();
-        [$first, $second, $untouched] = Room::factory()->for($property)->count(3)->create();
+        $first = Room::factory()->for($property)->create(['price_monthly' => 800000]);
+        $second = Room::factory()->for($property)->create(['price_monthly' => 900000]);
+        $untouched = Room::factory()->for($property)->create(['price_monthly' => 1000000]);
 
         $this->actingAs($owner)->patch("/owner/properties/{$property->id}/rooms/bulk", [
             'room_ids' => [$first->id, $second->id],
