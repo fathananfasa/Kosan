@@ -17,3 +17,6 @@ Task 11: complete (tests: 74/74 pass)
 Task 12: complete (tests: 78/78 pass)
 Task 13: complete (tests: 80/80 pass; db:seed ok)
 Task 14: complete (tests: 83/83 pass; UI Indonesia; pint clean)
+
+Final review (fresh context): 1 blocking (nested photo delete form), 5 important (demo owner unverified, Google-only account deletion, Google role button, .env.example/timezone, cascade history) — blocking + 4 important fixed in 13ad6c6; cascade-history accepted per PRD §6.4 (only pending/active bookings block room deletion).
+Final suite: 87/87 pass, 299 assertions. Pint clean.
