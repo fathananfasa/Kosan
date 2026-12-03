@@ -66,10 +66,27 @@ class BillingService
             ->chunkById(100, function ($bookings) use (&$generated): void {
                 foreach ($bookings as $booking) {
                     $invoice = DB::transaction(function () use ($booking): Invoice {
-                        $invoice = $this->createInvoiceForPeriod($booking, $booking->next_billing_date);
+                        $lockedBooking = Booking::query()
+                            ->with('tenant')
+                            ->whereKey($booking->id)
+                            ->lockForUpdate()
+                            ->firstOrFail();
+
+                        if (
+                            $lockedBooking->status !== BookingStatus::Active
+                            || $lockedBooking->cancel_requested_at !== null
+                            || $lockedBooking->next_billing_date === null
+                            || $lockedBooking->next_billing_date->gt(now()->addDays(7)->startOfDay())
+                        ) {
+                            return new Invoice;
+                        }
+
+                        $invoice = $this->createInvoiceForPeriod($lockedBooking, $lockedBooking->next_billing_date);
 
                         if ($invoice->wasRecentlyCreated) {
-                            $booking->tenant->notify(new InvoiceCreated($invoice));
+                            DB::afterCommit(function () use ($lockedBooking, $invoice): void {
+                                $lockedBooking->tenant->notify(new InvoiceCreated($invoice));
+                            });
                         }
 
                         return $invoice;
@@ -114,7 +131,9 @@ class BillingService
                                 return false;
                             }
 
-                            $invoice->booking->tenant->notify(new InvoiceReminder($invoice, $daysBefore));
+                            DB::afterCommit(function () use ($invoice, $daysBefore): void {
+                                $invoice->booking->tenant->notify(new InvoiceReminder($invoice, $daysBefore));
+                            });
 
                             return true;
                         });
@@ -245,7 +264,9 @@ class BillingService
         $booking->invoices()->where('status', InvoiceStatus::Unpaid->value)->update(['status' => InvoiceStatus::Expired]);
         $booking->update(['status' => BookingStatus::Ended, 'ended_at' => now()]);
         $booking->room()->update(['status' => RoomStatus::Available->value]);
-        $booking->tenant->notify(new BookingEnded($booking->load('room')));
+        DB::afterCommit(function () use ($booking): void {
+            $booking->tenant->notify(new BookingEnded($booking->load('room')));
+        });
     }
 
     /**
