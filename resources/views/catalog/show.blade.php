@@ -1,0 +1,152 @@
+@extends('layouts.public')
+
+@section('title', $property->name)
+
+@push('head')
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+@endpush
+
+@section('content')
+    <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+        <nav class="mb-4 text-sm text-gray-500">
+            <a href="{{ route('catalog.index') }}" class="hover:text-gray-900">Cari Kos</a>
+            <span class="mx-2">/</span>
+            <span class="text-gray-700">{{ $property->name }}</span>
+        </nav>
+
+        <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
+            <div>
+                <h1 class="text-3xl font-bold tracking-tight text-gray-900">{{ $property->name }}</h1>
+                <p class="mt-1 text-gray-600">
+                    {{ $property->address }}{{ $property->district ? ', '.$property->district : '' }}, {{ $property->city }}
+                </p>
+                <div class="mt-3 flex flex-wrap gap-2 text-xs font-medium">
+                    <span class="rounded-full bg-gray-100 px-3 py-1 text-gray-700">{{ $property->type->label() }}</span>
+                    <span class="rounded-full bg-gray-100 px-3 py-1 text-gray-700">Penghuni {{ $property->gender_type->label() }}</span>
+                </div>
+            </div>
+
+            <a href="{{ $property->whatsappUrl() }}" target="_blank" rel="noopener"
+               class="rounded-md bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
+                Hubungi Pemilik via WhatsApp
+            </a>
+        </div>
+
+        @if ($photos->isNotEmpty())
+            <div class="mb-8 grid gap-3 sm:grid-cols-2">
+                @foreach ($photos->take(6) as $photo)
+                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($photo->path) }}"
+                         alt="Foto {{ $property->name }}"
+                         class="h-64 w-full rounded-xl object-cover {{ $loop->first ? 'sm:col-span-2' : '' }}">
+                @endforeach
+            </div>
+        @else
+            <div class="mb-8 flex h-56 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-100 to-sky-100 text-sm font-medium text-emerald-700/70">
+                Foto properti belum tersedia
+            </div>
+        @endif
+
+        <div class="grid gap-8 lg:grid-cols-3">
+            <div class="space-y-8 lg:col-span-2">
+                <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+                    <h2 class="text-lg font-semibold text-gray-900">Tentang properti</h2>
+                    <p class="mt-2 whitespace-pre-line text-gray-700">{{ $property->description ?: 'Belum ada deskripsi.' }}</p>
+                </section>
+
+                <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+                    <h2 class="text-lg font-semibold text-gray-900">Kamar</h2>
+                    <p class="mt-1 text-sm text-gray-600">Kamar dikelompokkan berdasarkan harga dan fasilitas yang sama.</p>
+
+                    <div class="mt-4 space-y-3">
+                        @foreach ($groups as $group)
+                            <details class="rounded-lg border border-gray-200" open>
+                                <summary class="flex cursor-pointer flex-wrap items-center justify-between gap-2 bg-gray-50 px-4 py-3">
+                                    <div>
+                                        <div class="font-semibold text-gray-900">{{ $group['label'] }}</div>
+                                        <div class="text-sm text-gray-600">Rp {{ number_format($group['price'], 0, ',', '.') }} / bulan</div>
+                                    </div>
+                                    <div class="text-sm font-medium text-emerald-700">
+                                        {{ $group['available'] }} dari {{ $group['total'] }} tersedia
+                                    </div>
+                                </summary>
+
+                                <ul class="divide-y divide-gray-100">
+                                    @foreach ($group['rooms'] as $room)
+                                        <li class="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                                            <div>
+                                                <div class="font-medium text-gray-900">Kamar {{ $room->name }}</div>
+                                                <div class="text-gray-500">
+                                                    {{ $room->size_m2 ? $room->size_m2.' m²' : 'Ukuran belum diisi' }}
+                                                </div>
+                                            </div>
+                                            <span @class([
+                                                'rounded-full px-2.5 py-0.5 text-xs font-medium',
+                                                'bg-emerald-100 text-emerald-700' => $room->status === \App\Enums\RoomStatus::Available,
+                                                'bg-amber-100 text-amber-700' => $room->status === \App\Enums\RoomStatus::Occupied,
+                                                'bg-gray-100 text-gray-600' => $room->status === \App\Enums\RoomStatus::Maintenance,
+                                            ])>
+                                                {{ $room->status->label() }}
+                                            </span>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </details>
+                        @endforeach
+                    </div>
+                </section>
+            </div>
+
+            <aside class="space-y-6">
+                <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+                    <h2 class="text-lg font-semibold text-gray-900">Lokasi</h2>
+
+                    @if ($property->latitude !== null && $property->longitude !== null)
+                        <div id="property-map" data-latitude="{{ $property->latitude }}" data-longitude="{{ $property->longitude }}"
+                             class="mt-3 h-64 w-full rounded-lg border border-gray-200"></div>
+                        <a href="https://www.openstreetmap.org/?mlat={{ $property->latitude }}&mlon={{ $property->longitude }}#map=16/{{ $property->latitude }}/{{ $property->longitude }}"
+                           target="_blank" rel="noopener" class="mt-3 inline-block text-sm text-emerald-700 hover:underline">
+                            Buka di OpenStreetMap
+                        </a>
+                    @else
+                        <p class="mt-2 text-sm text-gray-600">Koordinat lokasi belum diisi pemilik.</p>
+                    @endif
+                </section>
+
+                <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+                    <h2 class="text-lg font-semibold text-gray-900">Tertarik?</h2>
+                    <p class="mt-1 text-sm text-gray-600">Hubungi pemilik untuk bertanya atau mengatur jadwal lihat kamar.</p>
+                    <a href="{{ $property->whatsappUrl() }}" target="_blank" rel="noopener"
+                       class="mt-4 inline-flex w-full items-center justify-center rounded-md bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
+                        Chat via WhatsApp
+                    </a>
+                </section>
+            </aside>
+        </div>
+    </div>
+@endsection
+
+@if ($property->latitude !== null && $property->longitude !== null)
+    @push('scripts')
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const element = document.getElementById('property-map');
+
+                if (!element) {
+                    return;
+                }
+
+                const latitude = parseFloat(element.dataset.latitude);
+                const longitude = parseFloat(element.dataset.longitude);
+                const map = L.map(element).setView([latitude, longitude], 16);
+
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '&copy; OpenStreetMap',
+                }).addTo(map);
+
+                L.marker([latitude, longitude]).addTo(map);
+            });
+        </script>
+    @endpush
+@endif

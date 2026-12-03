@@ -29,6 +29,7 @@ class DashboardTest extends TestCase
             ->get('/dashboard')
             ->assertOk()
             ->assertSee('Cari Kos')
+            ->assertSee(route('catalog.index'), false)
             ->assertDontSee('Kelola properti dan kamar');
     }
 

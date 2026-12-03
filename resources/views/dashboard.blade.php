@@ -40,8 +40,12 @@
                 <div class="bg-white p-6 shadow-sm sm:rounded-lg">
                     <h3 class="text-lg font-medium text-gray-900">Cari Kos</h3>
                     <p class="mt-1 text-sm text-gray-600">
-                        Katalog kos dan kontrakan sedang disiapkan. Setelah tersedia, kamu bisa mencari kamar dan membooking langsung dari sini.
+                        Jelajahi katalog kos dan kontrakan, saring berdasarkan lokasi, harga, dan fasilitas, lalu hubungi pemiliknya langsung.
                     </p>
+                    <a href="{{ route('catalog.index') }}"
+                       class="mt-4 inline-flex items-center rounded-md bg-gray-800 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:bg-gray-700">
+                        Buka Katalog
+                    </a>
                 </div>
             @else
                 <div class="bg-white p-6 shadow-sm sm:rounded-lg">
