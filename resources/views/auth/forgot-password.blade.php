@@ -1,5 +1,5 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
+    <div class="mb-4 text-sm text-[var(--muted)]">
         Lupa password? Tidak masalah. Masukkan email kamu dan kami akan mengirim tautan untuk membuat password baru.
     </div>
 

@@ -17,13 +17,13 @@ class AuthenticationTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_login_screen_offers_google_role_selection(): void
+    public function test_login_screen_offers_one_google_sign_in_action(): void
     {
         $this->get(route('login'))
             ->assertOk()
-            ->assertSee('role=tenant')
-            ->assertSee('role=owner')
-            ->assertSee('Masuk sebagai Pemilik dengan Google');
+            ->assertSee('Masuk dengan Google')
+            ->assertDontSee('Masuk sebagai Pemilik dengan Google')
+            ->assertDontSee('role=owner');
     }
 
     public function test_inactive_users_cannot_authenticate(): void

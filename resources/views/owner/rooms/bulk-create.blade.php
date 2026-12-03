@@ -1,15 +1,15 @@
 <x-app-layout>
     <x-slot name="header">
         <div>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Tambah Kamar Massal &mdash; {{ $property->name }}</h2>
-            <a href="{{ route('owner.properties.rooms.index', $property) }}" class="text-sm text-gray-500 hover:text-gray-700">Kembali ke daftar kamar</a>
+            <h2 class="font-semibold text-xl text-[var(--ink)] leading-tight">Tambah Kamar Massal &mdash; {{ $property->name }}</h2>
+            <a href="{{ route('owner.properties.rooms.index', $property) }}" class="text-sm text-[var(--muted)] hover:text-[var(--ink)]">Kembali ke daftar kamar</a>
         </div>
     </x-slot>
 
     <div class="py-8">
         <div class="mx-auto max-w-3xl sm:px-6 lg:px-8">
-            <div class="bg-white p-6 shadow-sm sm:rounded-lg">
-                <p class="mb-6 text-sm text-gray-600">
+            <div class="homey-card p-6">
+                <p class="mb-6 text-sm text-[var(--muted)]">
                     Buat beberapa kamar sekaligus dengan harga dan fasilitas yang sama. Contoh: prefix <strong>A</strong>,
                     nomor awal <strong>1</strong>, jumlah <strong>5</strong> akan membuat kamar &ldquo;A 1&rdquo; sampai &ldquo;A 5&rdquo;.
                     Ulangi form ini untuk kelompok harga lain.
@@ -57,7 +57,7 @@
                     <div>
                         <x-input-label for="description" value="Deskripsi kamar" />
                         <textarea id="description" name="description" rows="3"
-                                  class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">{{ old('description') }}</textarea>
+                                  class="mt-1 block w-full rounded-md border-[var(--border)] shadow-sm focus:border-[var(--primary)] focus:ring-[var(--primary)]">{{ old('description') }}</textarea>
                         <x-input-error :messages="$errors->get('description')" class="mt-2" />
                     </div>
 
@@ -65,9 +65,9 @@
                         <x-input-label value="Fasilitas" />
                         <div class="mt-2 grid gap-2 sm:grid-cols-3">
                             @foreach ($facilities as $facility)
-                                <label class="flex items-center gap-2 text-sm text-gray-700">
+                                <label class="flex items-center gap-2 text-sm text-[var(--ink)]">
                                     <input type="checkbox" name="facilities[]" value="{{ $facility->id }}"
-                                           class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500"
+                                           class="rounded border-[var(--border)] text-[var(--primary)] shadow-sm focus:ring-[var(--primary)]"
                                            @checked(in_array($facility->id, old('facilities', [])))>
                                     {{ $facility->name }}
                                 </label>
@@ -77,7 +77,7 @@
                     </div>
 
                     <div class="flex items-center justify-end gap-3">
-                        <a href="{{ route('owner.properties.rooms.index', $property) }}" class="text-sm text-gray-600 hover:text-gray-800">Batal</a>
+                        <a href="{{ route('owner.properties.rooms.index', $property) }}" class="text-sm text-[var(--muted)] hover:text-[var(--ink)]">Batal</a>
                         <x-primary-button>Buat kamar</x-primary-button>
                     </div>
                 </form>

@@ -1,10 +1,10 @@
 <section class="space-y-6">
     <header>
-        <h2 class="text-lg font-medium text-gray-900">
+        <h2 class="text-lg font-medium text-[var(--ink)]">
             Hapus Akun
         </h2>
 
-        <p class="mt-1 text-sm text-gray-600">
+        <p class="mt-1 text-sm text-[var(--muted)]">
             Setelah akun dihapus, semua data dan sumber dayanya akan hilang permanen. Sebelum menghapus, unduh dulu data yang ingin kamu simpan.
         </p>
     </header>
@@ -19,11 +19,11 @@
             @csrf
             @method('delete')
 
-            <h2 class="text-lg font-medium text-gray-900">
+            <h2 class="text-lg font-medium text-[var(--ink)]">
                 Yakin ingin menghapus akun?
             </h2>
 
-            <p class="mt-1 text-sm text-gray-600">
+            <p class="mt-1 text-sm text-[var(--muted)]">
                 Setelah akun dihapus, semua data akan hilang permanen. Masukkan password untuk mengonfirmasi penghapusan akun.
             </p>
 

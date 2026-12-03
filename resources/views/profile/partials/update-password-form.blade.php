@@ -1,10 +1,10 @@
 <section>
     <header>
-        <h2 class="text-lg font-medium text-gray-900">
+        <h2 class="text-lg font-medium text-[var(--ink)]">
             {{ auth()->user()->password === null ? 'Buat password' : 'Ubah password' }}
         </h2>
 
-        <p class="mt-1 text-sm text-gray-600">
+        <p class="mt-1 text-sm text-[var(--muted)]">
             {{ auth()->user()->password === null
                 ? 'Akun ini masuk lewat Google. Buat password agar kamu juga bisa masuk dengan email.'
                 : 'Gunakan password yang panjang dan acak agar akun tetap aman.' }}
@@ -44,7 +44,7 @@
                     x-show="show"
                     x-transition
                     x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm text-gray-600"
+                    class="text-sm text-[var(--muted)]"
                 >Tersimpan.</p>
             @endif
         </div>

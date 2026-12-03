@@ -33,7 +33,7 @@
 
         <div>
             <x-input-label for="status" value="Status kamar" />
-            <select id="status" name="status" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+            <select id="status" name="status" class="mt-1 block w-full rounded-md border-[var(--border)] shadow-sm focus:border-[var(--primary)] focus:ring-[var(--primary)]">
                 @foreach (App\Enums\RoomStatus::cases() as $status)
                     <option value="{{ $status->value }}" @selected(old('status', $room?->status?->value ?? 'available') === $status->value)>
                         {{ $status->label() }}
@@ -46,7 +46,7 @@
         <div class="sm:col-span-2">
             <x-input-label for="description" value="Deskripsi kamar" />
             <textarea id="description" name="description" rows="3"
-                      class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">{{ old('description', $room->description ?? '') }}</textarea>
+                      class="mt-1 block w-full rounded-md border-[var(--border)] shadow-sm focus:border-[var(--primary)] focus:ring-[var(--primary)]">{{ old('description', $room->description ?? '') }}</textarea>
             <x-input-error :messages="$errors->get('description')" class="mt-2" />
         </div>
 
@@ -54,9 +54,9 @@
             <x-input-label value="Fasilitas" />
             <div class="mt-2 grid gap-2 sm:grid-cols-3">
                 @foreach ($facilities as $facility)
-                    <label class="flex items-center gap-2 text-sm text-gray-700">
+                    <label class="flex items-center gap-2 text-sm text-[var(--ink)]">
                         <input type="checkbox" name="facilities[]" value="{{ $facility->id }}"
-                               class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500"
+                               class="rounded border-[var(--border)] text-[var(--primary)] shadow-sm focus:ring-[var(--primary)]"
                                @checked(in_array($facility->id, old('facilities', $room?->facilities?->pluck('id')->all() ?? [])))>
                         {{ $facility->name }}
                     </label>
@@ -68,8 +68,8 @@
         <div class="sm:col-span-2">
             <x-input-label for="photos" value="Tambah foto" />
             <input id="photos" name="photos[]" type="file" accept="image/jpeg,image/png,image/webp" multiple
-                   class="mt-1 block w-full text-sm text-gray-600">
-            <p class="mt-1 text-xs text-gray-500">JPG, PNG, atau WebP. Maksimal 4 MB per foto.</p>
+                   class="mt-1 block w-full text-sm text-[var(--muted)]">
+            <p class="mt-1 text-xs text-[var(--muted)]">JPG, PNG, atau WebP. Maksimal 4 MB per foto.</p>
             <x-input-error :messages="$errors->get('photos')" class="mt-2" />
             @foreach ($errors->get('photos.*') as $photoErrors)
                 <x-input-error :messages="$photoErrors" class="mt-2" />
@@ -81,7 +81,7 @@
                 <x-input-label value="Foto saat ini" />
                 <div class="mt-2 grid gap-3 sm:grid-cols-4">
                     @foreach ($room->photos as $photo)
-                        <div class="rounded-md border border-gray-200 p-2">
+                        <div class="rounded-md border border-[var(--border)] p-2">
                             <img src="{{ Storage::disk('public')->url($photo->path) }}" alt="" class="h-24 w-full rounded object-cover">
                             <button type="submit" form="delete-photo-{{ $photo->id }}"
                                     class="mt-2 text-xs text-red-600 hover:text-red-800">Hapus foto</button>
@@ -93,7 +93,7 @@
     </div>
 
     <div class="flex items-center justify-end gap-3">
-        <a href="{{ route('owner.properties.rooms.index', $property) }}" class="text-sm text-gray-600 hover:text-gray-800">Batal</a>
+        <a href="{{ route('owner.properties.rooms.index', $property) }}" class="text-sm text-[var(--muted)] hover:text-[var(--ink)]">Batal</a>
         <x-primary-button>{{ $room ? 'Simpan perubahan' : 'Simpan kamar' }}</x-primary-button>
     </div>
 </form>

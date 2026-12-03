@@ -18,7 +18,7 @@
 
         <div>
             <x-input-label for="type" value="Tipe" />
-            <select id="type" name="type" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+            <select id="type" name="type" class="mt-1 block w-full rounded-md border-[var(--border)] shadow-sm focus:border-[var(--primary)] focus:ring-[var(--primary)]">
                 @foreach (App\Enums\PropertyType::cases() as $type)
                     <option value="{{ $type->value }}" @selected(old('type', $property?->type?->value ?? 'kos') === $type->value)>
                         {{ $type->label() }}
@@ -30,7 +30,7 @@
 
         <div>
             <x-input-label for="gender_type" value="Jenis penghuni" />
-            <select id="gender_type" name="gender_type" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+            <select id="gender_type" name="gender_type" class="mt-1 block w-full rounded-md border-[var(--border)] shadow-sm focus:border-[var(--primary)] focus:ring-[var(--primary)]">
                 @foreach (App\Enums\GenderType::cases() as $gender)
                     <option value="{{ $gender->value }}" @selected(old('gender_type', $property?->gender_type?->value ?? 'campur') === $gender->value)>
                         {{ $gender->label() }}
@@ -43,7 +43,7 @@
         <div class="sm:col-span-2">
             <x-input-label for="description" value="Deskripsi" />
             <textarea id="description" name="description" rows="4"
-                      class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">{{ old('description', $property->description ?? '') }}</textarea>
+                      class="mt-1 block w-full rounded-md border-[var(--border)] shadow-sm focus:border-[var(--primary)] focus:ring-[var(--primary)]">{{ old('description', $property->description ?? '') }}</textarea>
             <x-input-error :messages="$errors->get('description')" class="mt-2" />
         </div>
 
@@ -91,7 +91,7 @@
     </div>
 
     <div class="flex items-center justify-end gap-3">
-        <a href="{{ route('owner.properties.index') }}" class="text-sm text-gray-600 hover:text-gray-800">Batal</a>
+        <a href="{{ route('owner.properties.index') }}" class="text-sm text-[var(--muted)] hover:text-[var(--ink)]">Batal</a>
         <x-primary-button>{{ $property ? 'Simpan perubahan' : 'Simpan properti' }}</x-primary-button>
     </div>
 </form>
