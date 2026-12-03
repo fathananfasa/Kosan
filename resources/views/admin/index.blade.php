@@ -15,6 +15,28 @@
             </div>
 
             <div class="bg-white p-6 shadow-sm sm:rounded-lg">
+                <h3 class="text-lg font-medium text-gray-900">Status akun</h3>
+                <div class="mt-4 space-y-3 text-sm">
+                    @forelse ($users as $user)
+                        <div class="flex items-center justify-between gap-3 border-b border-gray-100 pb-3">
+                            <div><p class="font-medium text-gray-900">{{ $user->name }}</p><p class="text-gray-500">{{ $user->email }} · {{ $user->role->value }}</p></div>
+                            @if (! $user->isAdmin())
+                                <form method="POST" action="{{ route('admin.users.toggle', $user) }}">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="text-xs font-semibold text-indigo-700 hover:underline">{{ $user->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button>
+                                </form>
+                            @else
+                                <span class="text-xs text-gray-500">Admin dilindungi</span>
+                            @endif
+                        </div>
+                    @empty
+                        <p class="text-gray-500">Belum ada user.</p>
+                    @endforelse
+                </div>
+            </div>
+
+            <div class="bg-white p-6 shadow-sm sm:rounded-lg">
                 <h3 class="text-lg font-medium text-gray-900">Moderasi listing</h3>
                 <div class="mt-4 overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200 text-left text-sm">

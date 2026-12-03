@@ -12,6 +12,15 @@ use Illuminate\View\View;
 
 class AdminController extends Controller
 {
+    public function toggleUser(Request $request, User $user): RedirectResponse
+    {
+        abort_unless($request->user()->isAdmin() && ! $user->isAdmin(), 403);
+
+        $user->update(['is_active' => ! $user->is_active]);
+
+        return redirect()->route('admin.index')->with('status', 'Status akun berhasil diperbarui.');
+    }
+
     public function toggleProperty(Request $request, Property $property): RedirectResponse
     {
         abort_unless($request->user()->isAdmin(), 403);
