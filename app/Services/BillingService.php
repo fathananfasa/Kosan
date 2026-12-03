@@ -8,6 +8,7 @@ use App\Enums\RoomStatus;
 use App\Models\Booking;
 use App\Models\Invoice;
 use App\Notifications\InvoiceCreated;
+use App\Notifications\InvoiceReminder;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -80,12 +81,60 @@ class BillingService
         return $generated;
     }
 
+    public function sendDueReminders(): int
+    {
+        $sent = 0;
+
+        foreach ([7, 3, 1] as $daysBefore) {
+            $dueDate = now()->addDays($daysBefore)->toDateString();
+
+            Invoice::query()
+                ->with(['booking.tenant'])
+                ->where('status', InvoiceStatus::Unpaid->value)
+                ->whereDate('due_date', $dueDate)
+                ->whereHas('booking', function ($query): void {
+                    $query->where('status', BookingStatus::Active->value);
+                })
+                ->whereDoesntHave('reminderLogs', function ($query) use ($daysBefore): void {
+                    $query->where('days_before', $daysBefore);
+                })
+                ->orderBy('id')
+                ->chunkById(100, function ($invoices) use (&$sent, $daysBefore): void {
+                    foreach ($invoices as $invoice) {
+                        $created = DB::transaction(function () use ($invoice, $daysBefore): bool {
+                            $log = $invoice->reminderLogs()->firstOrCreate(
+                                ['days_before' => $daysBefore],
+                                ['sent_at' => now()],
+                            );
+
+                            if (! $log->wasRecentlyCreated) {
+                                return false;
+                            }
+
+                            $invoice->booking->tenant->notify(new InvoiceReminder($invoice, $daysBefore));
+
+                            return true;
+                        });
+
+                        if ($created) {
+                            $sent++;
+                        }
+                    }
+                });
+        }
+
+        return $sent;
+    }
+
     /**
-     * @return array{generated: int}
+     * @return array{generated: int, reminders: int}
      */
     public function runDaily(): array
     {
-        $summary = ['generated' => $this->generateDueInvoices()];
+        $summary = [
+            'generated' => $this->generateDueInvoices(),
+            'reminders' => $this->sendDueReminders(),
+        ];
 
         Log::info('billing:run selesai', $summary);
 
