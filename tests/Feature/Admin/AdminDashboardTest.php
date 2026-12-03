@@ -29,6 +29,30 @@ class AdminDashboardTest extends TestCase
             ->assertSee($owner->email);
     }
 
+    public function test_admin_can_hide_a_listing(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $property = Property::factory()->create(['is_published' => true]);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.properties.toggle', $property))
+            ->assertRedirect(route('admin.index'));
+
+        $this->assertFalse($property->refresh()->is_published);
+    }
+
+    public function test_non_admin_cannot_hide_a_listing(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $property = Property::factory()->create(['is_published' => true]);
+
+        $this->actingAs($owner)
+            ->patch(route('admin.properties.toggle', $property))
+            ->assertForbidden();
+
+        $this->assertTrue($property->refresh()->is_published);
+    }
+
     public function test_non_admin_cannot_view_admin_dashboard(): void
     {
         $owner = User::factory()->owner()->create();

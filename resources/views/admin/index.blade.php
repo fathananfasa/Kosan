@@ -19,7 +19,7 @@
                 <div class="mt-4 overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200 text-left text-sm">
                         <thead class="text-xs uppercase tracking-wide text-gray-500">
-                            <tr><th class="px-3 py-3">Properti</th><th class="px-3 py-3">Pemilik</th><th class="px-3 py-3">Status</th></tr>
+                            <tr><th class="px-3 py-3">Properti</th><th class="px-3 py-3">Pemilik</th><th class="px-3 py-3">Status</th><th class="px-3 py-3">Aksi</th></tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
                             @forelse ($properties as $property)
@@ -31,9 +31,16 @@
                                             {{ $property->is_published ? 'Terbit' : 'Disembunyikan' }}
                                         </span>
                                     </td>
+                                    <td class="px-3 py-3">
+                                        <form method="POST" action="{{ route('admin.properties.toggle', $property) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="text-xs font-semibold text-indigo-700 hover:underline">{{ $property->is_published ? 'Sembunyikan' : 'Terbitkan' }}</button>
+                                        </form>
+                                    </td>
                                 </tr>
                             @empty
-                                <tr><td colspan="3" class="px-3 py-4 text-gray-500">Belum ada listing.</td></tr>
+                                <tr><td colspan="4" class="px-3 py-4 text-gray-500">Belum ada listing.</td></tr>
                             @endforelse
                         </tbody>
                     </table>

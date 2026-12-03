@@ -33,9 +33,10 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
-Route::get('/admin', [AdminController::class, 'index'])
-    ->middleware(['auth', 'verified'])
-    ->name('admin.index');
+Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminController::class, 'index'])->name('index');
+    Route::patch('/properties/{property}/toggle', [AdminController::class, 'toggleProperty'])->name('properties.toggle');
+});
 
 Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->group(function () {
     Route::resource('properties', PropertyController::class)->except('show');

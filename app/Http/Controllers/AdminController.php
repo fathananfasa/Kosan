@@ -6,11 +6,21 @@ use App\Models\Booking;
 use App\Models\Invoice;
 use App\Models\Property;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class AdminController extends Controller
 {
+    public function toggleProperty(Request $request, Property $property): RedirectResponse
+    {
+        abort_unless($request->user()->isAdmin(), 403);
+
+        $property->update(['is_published' => ! $property->is_published]);
+
+        return redirect()->route('admin.index')->with('status', 'Status listing berhasil diperbarui.');
+    }
+
     public function index(Request $request): View
     {
         abort_unless($request->user()->isAdmin(), 403);
