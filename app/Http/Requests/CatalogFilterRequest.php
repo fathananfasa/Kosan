@@ -32,6 +32,43 @@ class CatalogFilterRequest extends FormRequest
     }
 
     /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'city' => 'lokasi',
+            'min_price' => 'harga minimum',
+            'max_price' => 'harga maksimum',
+            'type' => 'tipe',
+            'gender_type' => 'jenis penghuni',
+            'facilities' => 'fasilitas',
+            'facilities.*' => 'fasilitas',
+            'sort' => 'urutan',
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'max_price.gte' => 'Harga maksimum harus lebih besar atau sama dengan harga minimum.',
+            'min_price.integer' => 'Harga minimum harus berupa angka.',
+            'max_price.integer' => 'Harga maksimum harus berupa angka.',
+            'min_price.min' => 'Harga minimum tidak boleh negatif.',
+            'max_price.min' => 'Harga maksimum tidak boleh negatif.',
+            'type.enum' => 'Tipe properti tidak valid.',
+            'gender_type.enum' => 'Jenis penghuni tidak valid.',
+            'sort.in' => 'Urutan tidak valid.',
+            'facilities.array' => 'Fasilitas tidak valid.',
+            'facilities.*.integer' => 'Fasilitas tidak valid.',
+            'facilities.*.exists' => 'Fasilitas tidak ditemukan.',
+        ];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function filters(): array

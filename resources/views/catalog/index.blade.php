@@ -10,10 +10,22 @@
         </div>
 
         <form method="GET" action="{{ route('catalog.index') }}" class="mb-8 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            @php($selectedFacilities = array_map('intval', (array) old('facilities', $filters['facilities'] ?? [])))
+
+            @if ($errors->any())
+                <div class="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                    <ul class="list-disc space-y-1 pl-5">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
                     <label for="city" class="text-sm font-medium text-gray-700">Lokasi</label>
-                    <input id="city" name="city" type="text" list="cities" value="{{ $filters['city'] ?? '' }}"
+                    <input id="city" name="city" type="text" list="cities" value="{{ old('city', $filters['city'] ?? '') }}"
                            placeholder="Kota atau kecamatan"
                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-500 focus:ring-gray-500">
                     <datalist id="cities">
@@ -26,14 +38,14 @@
                 <div>
                     <label for="min_price" class="text-sm font-medium text-gray-700">Harga minimum</label>
                     <input id="min_price" name="min_price" type="number" min="0" step="50000"
-                           value="{{ $filters['min_price'] ?? '' }}" placeholder="Rp"
+                           value="{{ old('min_price', $filters['min_price'] ?? '') }}" placeholder="Rp"
                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-500 focus:ring-gray-500">
                 </div>
 
                 <div>
                     <label for="max_price" class="text-sm font-medium text-gray-700">Harga maksimum</label>
                     <input id="max_price" name="max_price" type="number" min="0" step="50000"
-                           value="{{ $filters['max_price'] ?? '' }}" placeholder="Rp"
+                           value="{{ old('max_price', $filters['max_price'] ?? '') }}" placeholder="Rp"
                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-500 focus:ring-gray-500">
                 </div>
 
@@ -41,9 +53,9 @@
                     <label for="sort" class="text-sm font-medium text-gray-700">Urutkan</label>
                     <select id="sort" name="sort"
                             class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-500 focus:ring-gray-500">
-                        <option value="newest" @selected(($filters['sort'] ?? 'newest') === 'newest')>Terbaru</option>
-                        <option value="price_asc" @selected(($filters['sort'] ?? '') === 'price_asc')>Harga termurah</option>
-                        <option value="price_desc" @selected(($filters['sort'] ?? '') === 'price_desc')>Harga termahal</option>
+                        <option value="newest" @selected(old('sort', $filters['sort'] ?? 'newest') === 'newest')>Terbaru</option>
+                        <option value="price_asc" @selected(old('sort', $filters['sort'] ?? '') === 'price_asc')>Harga termurah</option>
+                        <option value="price_desc" @selected(old('sort', $filters['sort'] ?? '') === 'price_desc')>Harga termahal</option>
                     </select>
                 </div>
 
@@ -53,7 +65,7 @@
                             class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-500 focus:ring-gray-500">
                         <option value="">Semua tipe</option>
                         @foreach (\App\Enums\PropertyType::cases() as $type)
-                            <option value="{{ $type->value }}" @selected(($filters['type'] ?? '') === $type->value)>{{ $type->label() }}</option>
+                            <option value="{{ $type->value }}" @selected(old('type', $filters['type'] ?? '') === $type->value)>{{ $type->label() }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -64,7 +76,7 @@
                             class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-500 focus:ring-gray-500">
                         <option value="">Semua</option>
                         @foreach (\App\Enums\GenderType::cases() as $gender)
-                            <option value="{{ $gender->value }}" @selected(($filters['gender_type'] ?? '') === $gender->value)>{{ $gender->label() }}</option>
+                            <option value="{{ $gender->value }}" @selected(old('gender_type', $filters['gender_type'] ?? '') === $gender->value)>{{ $gender->label() }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -76,7 +88,7 @@
                     @foreach ($facilities as $facility)
                         <label class="inline-flex items-center gap-2 text-sm text-gray-700">
                             <input type="checkbox" name="facilities[]" value="{{ $facility->id }}"
-                                   @checked(in_array($facility->id, $filters['facilities'] ?? [], true))
+                                   @checked(in_array($facility->id, $selectedFacilities, true))
                                    class="rounded border-gray-300 text-gray-800 focus:ring-gray-500">
                             {{ $facility->name }}
                         </label>

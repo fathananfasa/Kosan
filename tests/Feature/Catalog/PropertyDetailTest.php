@@ -2,8 +2,11 @@
 
 namespace Tests\Feature\Catalog;
 
+use App\Models\Facility;
 use App\Models\Property;
+use App\Models\Room;
 use App\Models\RoomPhoto;
+use App\Support\RoomGroupPresenter;
 use Database\Seeders\DemoPropertySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -31,7 +34,9 @@ class PropertyDetailTest extends TestCase
     {
         $this->seedDemo();
 
-        $this->get('/kos/kos-demo-melati')
+        $response = $this->get('/kos/kos-demo-melati');
+
+        $response
             ->assertOk()
             ->assertSee('Kamar mandi luar')
             ->assertSee('Rp 800.000')
@@ -40,6 +45,27 @@ class PropertyDetailTest extends TestCase
             ->assertSee('Kamar mandi dalam + AC')
             ->assertSee('Rp 1.500.000')
             ->assertSee('5 dari 5 tersedia');
+
+        $this->assertSame(3, substr_count($response->getContent(), 'data-testid="room-group"'));
+    }
+
+    public function test_same_price_with_different_facilities_creates_separate_groups(): void
+    {
+        $wifi = Facility::factory()->create(['name' => 'WiFi']);
+        $property = Property::factory()->create();
+
+        Room::factory()->for($property)->create(['price_monthly' => 1000000]);
+        $withWifi = Room::factory()->for($property)->create(['price_monthly' => 1000000]);
+        $withWifi->facilities()->attach($wifi);
+
+        $groups = RoomGroupPresenter::group($property->rooms()->with('facilities')->get());
+
+        $this->assertCount(2, $groups);
+        $this->assertSame(
+            ['Kamar mandi luar', 'Kamar mandi luar + WiFi'],
+            $groups->pluck('label')->sort()->values()->all(),
+        );
+        $this->assertSame([1000000, 1000000], $groups->pluck('price')->all());
     }
 
     public function test_occupied_room_reduces_group_availability(): void
@@ -62,6 +88,17 @@ class PropertyDetailTest extends TestCase
         $this->get('/kos/kos-demo-melati')
             ->assertOk()
             ->assertSee('https://wa.me/6281200000000', false);
+    }
+
+    public function test_whatsapp_cta_is_hidden_when_number_is_invalid(): void
+    {
+        $property = $this->seedDemo();
+        $property->update(['contact_whatsapp' => 'tidak-ada-nomor']);
+
+        $this->get('/kos/kos-demo-melati')
+            ->assertOk()
+            ->assertDontSee('https://wa.me/', false)
+            ->assertSee('Nomor WhatsApp pemilik belum tersedia.');
     }
 
     public function test_detail_exposes_map_coordinates_for_leaflet(): void

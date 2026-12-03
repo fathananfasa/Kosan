@@ -7,6 +7,7 @@ use App\Models\Property;
 use App\Models\Room;
 use App\Models\User;
 use Database\Seeders\DemoPropertySeeder;
+use Database\Seeders\FacilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -51,7 +52,7 @@ class CatalogTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('Mulai dari Rp 800.000')
-            ->assertSee('15 kamar tersedia');
+            ->assertSee('>15 kamar tersedia', false);
     }
 
     public function test_facility_filter_uses_price_of_matching_rooms_only(): void
@@ -62,7 +63,8 @@ class CatalogTest extends TestCase
             ->assertOk()
             ->assertSee('Kos Demo Melati')
             ->assertSee('Mulai dari Rp 1.500.000')
-            ->assertSee('5 kamar tersedia');
+            ->assertSee('>5 kamar tersedia', false)
+            ->assertDontSee('15 kamar tersedia');
     }
 
     public function test_facility_filter_with_max_price_hides_property_without_matching_room(): void
@@ -81,7 +83,7 @@ class CatalogTest extends TestCase
         $this->get('/?min_price=1000000')
             ->assertOk()
             ->assertSee('Mulai dari Rp 1.100.000')
-            ->assertSee('10 kamar tersedia');
+            ->assertSee('>10 kamar tersedia', false);
     }
 
     public function test_multiple_facilities_must_exist_on_the_same_room(): void
@@ -191,6 +193,60 @@ class CatalogTest extends TestCase
             ->assertSee('Cari Kos')
             ->assertSee('Properti Saya')
             ->assertSee('Dasbor');
+    }
+
+    public function test_price_sort_uses_the_filtered_minimum_price(): void
+    {
+        $this->seed(FacilitySeeder::class);
+        $ac = Facility::where('name', 'AC')->firstOrFail();
+
+        $expensive = Property::factory()->create(['name' => 'Kos AC Mahal']);
+        Room::factory()->for($expensive)->create(['price_monthly' => 500000]);
+        $expensiveAc = Room::factory()->for($expensive)->create(['price_monthly' => 2000000]);
+        $expensiveAc->facilities()->attach($ac);
+
+        $cheap = Property::factory()->create(['name' => 'Kos AC Murah']);
+        $cheapAc = Room::factory()->for($cheap)->create(['price_monthly' => 1500000]);
+        $cheapAc->facilities()->attach($ac);
+
+        $this->get('/?'.$this->facilityQuery(['AC']).'&sort=price_asc')
+            ->assertOk()
+            ->assertSeeInOrder(['Kos AC Murah', 'Kos AC Mahal'])
+            ->assertSee('Mulai dari Rp 2.000.000');
+    }
+
+    public function test_unavailable_rooms_are_excluded_from_min_price_and_count(): void
+    {
+        $property = Property::factory()->create(['name' => 'Kos Status Kamar']);
+        Room::factory()->for($property)->create(['price_monthly' => 900000]);
+        Room::factory()->for($property)->occupied()->create(['price_monthly' => 500000]);
+        Room::factory()->for($property)->maintenance()->create(['price_monthly' => 400000]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Mulai dari Rp 900.000')
+            ->assertSee('>1 kamar tersedia', false);
+    }
+
+    public function test_price_sort_puts_full_properties_last(): void
+    {
+        $available = Property::factory()->create(['name' => 'Kos Tersedia']);
+        Room::factory()->for($available)->create(['price_monthly' => 900000]);
+        $full = Property::factory()->create(['name' => 'Kos Penuh Sekali']);
+        Room::factory()->for($full)->occupied()->create(['price_monthly' => 500000]);
+
+        $this->get('/?sort=price_asc')
+            ->assertOk()
+            ->assertSeeInOrder(['Kos Tersedia', 'Kos Penuh Sekali']);
+    }
+
+    public function test_invalid_price_range_shows_an_indonesian_error(): void
+    {
+        $this->from('/')
+            ->followingRedirects()
+            ->get('/?min_price=2000000&max_price=1000000')
+            ->assertOk()
+            ->assertSee('Harga maksimum harus lebih besar atau sama dengan harga minimum.');
     }
 
     public function test_catalog_is_paginated(): void

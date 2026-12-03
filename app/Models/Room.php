@@ -57,11 +57,6 @@ class Room extends Model
         return $this->hasMany(Booking::class);
     }
 
-    public function scopeAvailable(Builder $query): Builder
-    {
-        return $query->where('status', RoomStatus::Available->value);
-    }
-
     /**
      * Kriteria katalog dievaluasi pada satu kamar yang sama.
      *

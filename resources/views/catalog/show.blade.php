@@ -7,6 +7,8 @@
 @endpush
 
 @section('content')
+    @php($whatsapp = $property->whatsappUrl())
+
     <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <nav class="mb-4 text-sm text-gray-500">
             <a href="{{ route('catalog.index') }}" class="hover:text-gray-900">Cari Kos</a>
@@ -26,10 +28,12 @@
                 </div>
             </div>
 
-            <a href="{{ $property->whatsappUrl() }}" target="_blank" rel="noopener"
-               class="rounded-md bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
-                Hubungi Pemilik via WhatsApp
-            </a>
+            @if ($whatsapp)
+                <a href="{{ $whatsapp }}" target="_blank" rel="noopener"
+                   class="rounded-md bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
+                    Hubungi Pemilik via WhatsApp
+                </a>
+            @endif
         </div>
 
         @if ($photos->isNotEmpty())
@@ -59,7 +63,7 @@
 
                     <div class="mt-4 space-y-3">
                         @foreach ($groups as $group)
-                            <details class="rounded-lg border border-gray-200" open>
+                            <details class="rounded-lg border border-gray-200" data-testid="room-group" open>
                                 <summary class="flex cursor-pointer flex-wrap items-center justify-between gap-2 bg-gray-50 px-4 py-3">
                                     <div>
                                         <div class="font-semibold text-gray-900">{{ $group['label'] }}</div>
@@ -115,10 +119,14 @@
                 <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
                     <h2 class="text-lg font-semibold text-gray-900">Tertarik?</h2>
                     <p class="mt-1 text-sm text-gray-600">Hubungi pemilik untuk bertanya atau mengatur jadwal lihat kamar.</p>
-                    <a href="{{ $property->whatsappUrl() }}" target="_blank" rel="noopener"
-                       class="mt-4 inline-flex w-full items-center justify-center rounded-md bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
-                        Chat via WhatsApp
-                    </a>
+                    @if ($whatsapp)
+                        <a href="{{ $whatsapp }}" target="_blank" rel="noopener"
+                           class="mt-4 inline-flex w-full items-center justify-center rounded-md bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
+                            Chat via WhatsApp
+                        </a>
+                    @else
+                        <p class="mt-4 text-sm text-gray-500">Nomor WhatsApp pemilik belum tersedia.</p>
+                    @endif
                 </section>
             </aside>
         </div>

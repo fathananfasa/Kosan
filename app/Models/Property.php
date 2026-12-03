@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\Enums\GenderType;
 use App\Enums\PropertyType;
-use App\Enums\RoomStatus;
 use Closure;
 use Database\Factories\PropertyFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -96,9 +95,13 @@ class Property extends Model
         return $this->applyCatalogSort($query, $filters['sort'] ?? null);
     }
 
-    public function whatsappUrl(): string
+    public function whatsappUrl(): ?string
     {
         $number = preg_replace('/\D+/', '', $this->contact_whatsapp) ?? '';
+
+        if ($number === '') {
+            return null;
+        }
 
         if (str_starts_with($number, '0')) {
             $number = '62'.substr($number, 1);
@@ -122,14 +125,7 @@ class Property extends Model
     private function catalogRoomFilter(array $filters): Closure
     {
         return function (Builder $query) use ($filters): void {
-            $query->where('status', RoomStatus::Available->value)
-                ->when(isset($filters['min_price']), fn (Builder $query) => $query->where('price_monthly', '>=', $filters['min_price']))
-                ->when(isset($filters['max_price']), fn (Builder $query) => $query->where('price_monthly', '<=', $filters['max_price']))
-                ->when(! empty($filters['facilities']), function (Builder $query) use ($filters): void {
-                    foreach ($filters['facilities'] as $facilityId) {
-                        $query->whereHas('facilities', fn (Builder $facility) => $facility->whereKey($facilityId));
-                    }
-                });
+            $query->matchingFilters($filters);
         };
     }
 
@@ -147,12 +143,10 @@ class Property extends Model
     {
         return match ($sort) {
             'price_asc' => $query
-                ->orderByRaw('catalog_min_price IS NULL')
-                ->orderBy('catalog_min_price')
+                ->orderByRaw('catalog_min_price asc nulls last')
                 ->orderBy('id'),
             'price_desc' => $query
-                ->orderByRaw('catalog_min_price IS NULL')
-                ->orderByDesc('catalog_min_price')
+                ->orderByRaw('catalog_min_price desc nulls last')
                 ->orderByDesc('id'),
             default => $query->latest('created_at')->latest('id'),
         };
