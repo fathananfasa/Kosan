@@ -31,6 +31,11 @@ class User extends Authenticatable
         ];
     }
 
+    public function isAdmin(): bool
+    {
+        return $this->role === UserRole::Admin;
+    }
+
     public function hasCompletedProfile(): bool
     {
         return filled($this->phone);
