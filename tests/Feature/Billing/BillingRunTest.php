@@ -2,9 +2,12 @@
 
 namespace Tests\Feature\Billing;
 
+use App\Enums\BookingStatus;
 use App\Enums\InvoiceStatus;
+use App\Enums\RoomStatus;
 use App\Models\Booking;
 use App\Models\Invoice;
+use App\Notifications\BookingEnded;
 use App\Notifications\InvoiceCreated;
 use App\Services\MidtransService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -119,6 +122,71 @@ class BillingRunTest extends TestCase
         $this->artisan('billing:run')->assertSuccessful();
 
         $this->assertSame(0, Invoice::count());
+        Notification::assertNothingSent();
+    }
+
+    public function test_ends_booking_after_grace_period_and_frees_room(): void
+    {
+        $booking = Booking::factory()->active()->create([
+            'next_billing_date' => '2026-02-01',
+        ]);
+        $booking->room()->update(['status' => RoomStatus::Occupied]);
+        $invoice = Invoice::factory()->create([
+            'booking_id' => $booking->id,
+            'due_date' => '2026-02-01',
+            'period_start' => '2026-02-01',
+            'period_end' => '2026-03-01',
+            'status' => InvoiceStatus::Unpaid,
+        ]);
+
+        Carbon::setTestNow('2026-02-04 01:00:00');
+        $this->artisan('billing:run')->assertSuccessful();
+
+        $this->assertSame(BookingStatus::Active, $booking->refresh()->status);
+        $this->assertSame(RoomStatus::Occupied, $booking->room->refresh()->status);
+        $this->assertSame(InvoiceStatus::Unpaid, $invoice->refresh()->status);
+
+        Carbon::setTestNow('2026-02-05 01:00:00');
+        $this->artisan('billing:run')->assertSuccessful();
+
+        $this->assertSame(BookingStatus::Ended, $booking->refresh()->status);
+        $this->assertSame(RoomStatus::Available, $booking->room->refresh()->status);
+        $this->assertSame(InvoiceStatus::Expired, $invoice->refresh()->status);
+        Notification::assertSentTo($booking->tenant, BookingEnded::class);
+    }
+
+    public function test_ends_stopped_booking_on_next_billing_date(): void
+    {
+        $booking = Booking::factory()->active()->create([
+            'next_billing_date' => '2026-03-01',
+            'cancel_requested_at' => '2026-02-20 10:00:00',
+        ]);
+        $booking->room()->update(['status' => RoomStatus::Occupied]);
+
+        $this->artisan('billing:run')->assertSuccessful();
+
+        $this->assertSame(BookingStatus::Ended, $booking->refresh()->status);
+        $this->assertSame(RoomStatus::Available, $booking->room->refresh()->status);
+        Notification::assertSentTo($booking->tenant, BookingEnded::class);
+    }
+
+    public function test_cancels_pending_booking_older_than_one_day(): void
+    {
+        $stale = Booking::factory()->create([
+            'status' => BookingStatus::Pending,
+            'created_at' => now()->subHours(25),
+        ]);
+        $fresh = Booking::factory()->create([
+            'status' => BookingStatus::Pending,
+            'created_at' => now()->subHours(23),
+        ]);
+        $staleInvoice = Invoice::factory()->create(['booking_id' => $stale->id, 'status' => InvoiceStatus::Unpaid]);
+
+        $this->artisan('billing:run')->assertSuccessful();
+
+        $this->assertSame(BookingStatus::Cancelled, $stale->refresh()->status);
+        $this->assertSame(InvoiceStatus::Expired, $staleInvoice->refresh()->status);
+        $this->assertSame(BookingStatus::Pending, $fresh->refresh()->status);
         Notification::assertNothingSent();
     }
 }

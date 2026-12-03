@@ -8,6 +8,7 @@ use App\Enums\RoomStatus;
 use App\Http\Requests\Booking\StoreBookingRequest;
 use App\Models\Booking;
 use App\Models\Room;
+use App\Notifications\BookingConfirmed;
 use App\Services\BillingService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
@@ -82,9 +83,23 @@ class BookingController extends Controller
             ]);
         }
 
+        $booking->load('room');
+        $booking->tenant->notify(new BookingConfirmed($booking));
+
         return redirect()
             ->route('bookings.show', $booking)
             ->with('status', 'Booking dibuat. Selesaikan pembayaran untuk mengaktifkan sewa.');
+    }
+
+    public function stop(Booking $booking): RedirectResponse
+    {
+        $this->authorize('cancel', $booking);
+
+        $this->billing->requestCancellation($booking);
+
+        return redirect()
+            ->route('bookings.show', $booking)
+            ->with('status', 'Permintaan berhenti sewa diterima. Sewa tetap aktif sampai tanggal tagihan berikutnya.');
     }
 
     public function show(Booking $booking): View

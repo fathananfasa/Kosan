@@ -24,6 +24,8 @@ Route::middleware(['auth', 'verified', 'role:tenant', 'profile.complete'])->grou
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/bookings/{booking}', [BookingController::class, 'show'])
         ->name('bookings.show');
+    Route::post('/bookings/{booking}/stop', [BookingController::class, 'stop'])
+        ->name('bookings.stop');
 });
 
 Route::get('/dashboard', [DashboardController::class, 'index'])

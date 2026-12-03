@@ -2,12 +2,19 @@
 
 namespace App\Policies;
 
+use App\Enums\BookingStatus;
 use App\Enums\UserRole;
 use App\Models\Booking;
 use App\Models\User;
 
 class BookingPolicy
 {
+    public function cancel(User $user, Booking $booking): bool
+    {
+        return $user->id === $booking->tenant_id
+            && $booking->status === BookingStatus::Active;
+    }
+
     public function view(User $user, Booking $booking): bool
     {
         if ($user->id === $booking->tenant_id) {

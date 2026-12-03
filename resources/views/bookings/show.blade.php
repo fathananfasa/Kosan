@@ -132,6 +132,20 @@
                 </div>
             @endif
 
+            @if ($booking->status === \App\Enums\BookingStatus::Active && auth()->id() === $booking->tenant_id)
+                <div class="bg-white p-6 shadow-sm sm:rounded-lg">
+                    @if ($booking->cancel_requested_at)
+                        <p class="text-sm text-amber-700">Permintaan berhenti sewa sudah diterima. Sewa tetap aktif sampai {{ $booking->next_billing_date?->format('d M Y') }}.</p>
+                    @else
+                        <p class="text-sm text-gray-600">Sewa tetap aktif sampai tanggal tagihan berikutnya setelah berhenti sewa.</p>
+                        <form method="POST" action="{{ route('bookings.stop', $booking) }}" class="mt-3">
+                            @csrf
+                            <button type="submit" class="rounded-md bg-red-600 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:bg-red-700">Berhenti sewa</button>
+                        </form>
+                    @endif
+                </div>
+            @endif
+
             <div class="flex items-center justify-between gap-3">
                 <a href="{{ route('catalog.show', $booking->room->property->slug) }}"
                    class="text-sm text-gray-600 hover:text-gray-900">Lihat properti</a>

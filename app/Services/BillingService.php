@@ -7,9 +7,12 @@ use App\Enums\InvoiceStatus;
 use App\Enums\RoomStatus;
 use App\Models\Booking;
 use App\Models\Invoice;
+use App\Notifications\BookingEnded;
 use App\Notifications\InvoiceCreated;
 use App\Notifications\InvoiceReminder;
+use App\Notifications\PaymentReceived;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -126,14 +129,136 @@ class BillingService
         return $sent;
     }
 
+    public function endCancelledBookings(): int
+    {
+        return $this->endBookingsWhere(
+            Booking::query()
+                ->where('status', BookingStatus::Active->value)
+                ->whereNotNull('cancel_requested_at')
+                ->whereDate('next_billing_date', '<=', now()->toDateString()),
+        );
+    }
+
+    public function endOverdueBookings(): int
+    {
+        $ended = 0;
+
+        Invoice::query()
+            ->where('status', InvoiceStatus::Unpaid->value)
+            ->whereDate('due_date', '<', now()->subDays(3)->toDateString())
+            ->orderBy('id')
+            ->chunkById(100, function ($invoices) use (&$ended): void {
+                foreach ($invoices as $invoice) {
+                    $didEnd = DB::transaction(function () use ($invoice): bool {
+                        $lockedInvoice = Invoice::query()->whereKey($invoice->id)->lockForUpdate()->first();
+
+                        if ($lockedInvoice === null || $lockedInvoice->status !== InvoiceStatus::Unpaid) {
+                            return false;
+                        }
+
+                        $booking = Booking::query()->whereKey($lockedInvoice->booking_id)->lockForUpdate()->first();
+
+                        if ($booking === null || ! in_array($booking->status, [BookingStatus::Active, BookingStatus::Pending], true)) {
+                            $lockedInvoice->update(['status' => InvoiceStatus::Expired]);
+
+                            return false;
+                        }
+
+                        $this->endBooking($booking);
+
+                        return true;
+                    });
+
+                    if ($didEnd) {
+                        $ended++;
+                    }
+                }
+            });
+
+        return $ended;
+    }
+
+    public function cancelStalePendingBookings(): int
+    {
+        $cancelled = 0;
+
+        Booking::query()
+            ->where('status', BookingStatus::Pending->value)
+            ->where('created_at', '<', now()->subDay())
+            ->orderBy('id')
+            ->chunkById(100, function ($bookings) use (&$cancelled): void {
+                foreach ($bookings as $booking) {
+                    $didCancel = DB::transaction(function () use ($booking): bool {
+                        $lockedBooking = Booking::query()->whereKey($booking->id)->lockForUpdate()->first();
+
+                        if ($lockedBooking === null || $lockedBooking->status !== BookingStatus::Pending) {
+                            return false;
+                        }
+
+                        $lockedBooking->invoices()->where('status', InvoiceStatus::Unpaid->value)->update(['status' => InvoiceStatus::Expired]);
+                        $lockedBooking->update(['status' => BookingStatus::Cancelled]);
+
+                        return true;
+                    });
+
+                    if ($didCancel) {
+                        $cancelled++;
+                    }
+                }
+            });
+
+        return $cancelled;
+    }
+
     /**
-     * @return array{generated: int, reminders: int}
+     * @param  Builder<Booking>  $query
+     */
+    private function endBookingsWhere($query): int
+    {
+        $ended = 0;
+
+        $query->orderBy('id')->chunkById(100, function ($bookings) use (&$ended): void {
+            foreach ($bookings as $booking) {
+                $didEnd = DB::transaction(function () use ($booking): bool {
+                    $lockedBooking = Booking::query()->whereKey($booking->id)->lockForUpdate()->first();
+
+                    if ($lockedBooking === null || $lockedBooking->status !== BookingStatus::Active) {
+                        return false;
+                    }
+
+                    $this->endBooking($lockedBooking);
+
+                    return true;
+                });
+
+                if ($didEnd) {
+                    $ended++;
+                }
+            }
+        });
+
+        return $ended;
+    }
+
+    private function endBooking(Booking $booking): void
+    {
+        $booking->invoices()->where('status', InvoiceStatus::Unpaid->value)->update(['status' => InvoiceStatus::Expired]);
+        $booking->update(['status' => BookingStatus::Ended, 'ended_at' => now()]);
+        $booking->room()->update(['status' => RoomStatus::Available->value]);
+        $booking->tenant->notify(new BookingEnded($booking->load('room')));
+    }
+
+    /**
+     * @return array{generated: int, reminders: int, stopped: int, overdue: int, stale_pending: int}
      */
     public function runDaily(): array
     {
         $summary = [
             'generated' => $this->generateDueInvoices(),
             'reminders' => $this->sendDueReminders(),
+            'stopped' => $this->endCancelledBookings(),
+            'overdue' => $this->endOverdueBookings(),
+            'stale_pending' => $this->cancelStalePendingBookings(),
         ];
 
         Log::info('billing:run selesai', $summary);
@@ -141,12 +266,31 @@ class BillingService
         return $summary;
     }
 
+    public function requestCancellation(Booking $booking): bool
+    {
+        return DB::transaction(function () use ($booking): bool {
+            $lockedBooking = Booking::query()->whereKey($booking->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($lockedBooking->status !== BookingStatus::Active) {
+                return false;
+            }
+
+            $lockedBooking->update(['cancel_requested_at' => $lockedBooking->cancel_requested_at ?? now()]);
+            $lockedBooking->invoices()
+                ->where('status', InvoiceStatus::Unpaid->value)
+                ->whereDate('period_start', '>=', $lockedBooking->next_billing_date)
+                ->update(['status' => InvoiceStatus::Expired]);
+
+            return true;
+        });
+    }
+
     /**
      * @param  array<string, mixed>  $payload
      */
     public function markPaid(Invoice $invoice, array $payload = []): bool
     {
-        return DB::transaction(function () use ($invoice, $payload): bool {
+        $changed = DB::transaction(function () use ($invoice, $payload): bool {
             $lockedInvoice = Invoice::query()
                 ->whereKey($invoice->getKey())
                 ->lockForUpdate()
@@ -183,8 +327,17 @@ class BillingService
                 $booking->room()->update(['status' => RoomStatus::Occupied->value]);
             }
 
+            $lockedInvoice->load('booking.tenant');
+
             return true;
         });
+
+        if ($changed) {
+            $invoice->refresh()->load('booking.tenant');
+            $invoice->booking->tenant->notify(new PaymentReceived($invoice));
+        }
+
+        return $changed;
     }
 
     public function expire(Invoice $invoice): bool
