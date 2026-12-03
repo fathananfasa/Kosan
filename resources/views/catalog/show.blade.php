@@ -83,14 +83,32 @@
                                                     {{ $room->size_m2 ? $room->size_m2.' m²' : 'Ukuran belum diisi' }}
                                                 </div>
                                             </div>
-                                            <span @class([
-                                                'rounded-full px-2.5 py-0.5 text-xs font-medium',
-                                                'bg-emerald-100 text-emerald-700' => $room->status === \App\Enums\RoomStatus::Available,
-                                                'bg-amber-100 text-amber-700' => $room->status === \App\Enums\RoomStatus::Occupied,
-                                                'bg-gray-100 text-gray-600' => $room->status === \App\Enums\RoomStatus::Maintenance,
-                                            ])>
-                                                {{ $room->status->label() }}
-                                            </span>
+                                            <div class="flex items-center gap-2">
+                                                <span @class([
+                                                    'rounded-full px-2.5 py-0.5 text-xs font-medium',
+                                                    'bg-emerald-100 text-emerald-700' => $room->status === \App\Enums\RoomStatus::Available,
+                                                    'bg-amber-100 text-amber-700' => $room->status === \App\Enums\RoomStatus::Occupied,
+                                                    'bg-gray-100 text-gray-600' => $room->status === \App\Enums\RoomStatus::Maintenance,
+                                                ])>
+                                                    {{ $room->status->label() }}
+                                                </span>
+
+                                                @if ($room->status === \App\Enums\RoomStatus::Available)
+                                                    @auth
+                                                        @if (auth()->user()->role === \App\Enums\UserRole::Tenant)
+                                                            <a href="{{ route('bookings.create', $room) }}"
+                                                               class="rounded-md bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-700">
+                                                                Pesan
+                                                            </a>
+                                                        @endif
+                                                    @else
+                                                        <a href="{{ route('login') }}"
+                                                           class="rounded-md bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-700">
+                                                            Pesan
+                                                        </a>
+                                                    @endauth
+                                                @endif
+                                            </div>
                                         </li>
                                     @endforeach
                                 </ul>

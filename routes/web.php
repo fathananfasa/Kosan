@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Owner\PropertyController;
@@ -11,6 +12,19 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/kos/{slug}', [CatalogController::class, 'show'])->name('catalog.show');
+
+Route::middleware(['auth', 'verified', 'role:tenant', 'profile.complete'])->group(function () {
+    Route::get('/rooms/{room}/book', [BookingController::class, 'create'])
+        ->name('bookings.create');
+    Route::post('/rooms/{room}/book', [BookingController::class, 'store'])
+        ->middleware('throttle:booking')
+        ->name('bookings.store');
+});
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/bookings/{booking}', [BookingController::class, 'show'])
+        ->name('bookings.show');
+});
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])
