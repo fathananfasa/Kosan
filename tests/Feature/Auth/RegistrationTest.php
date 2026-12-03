@@ -18,6 +18,9 @@ class RegistrationTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Penyewa');
         $response->assertSee('Pemilik');
+        $response->assertSee('role=tenant');
+        $response->assertSee('role=owner');
+        $response->assertSee('Daftar dengan Google sesuai pilihan');
     }
 
     public function test_tenant_can_register_with_phone(): void

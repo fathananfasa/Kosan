@@ -17,6 +17,15 @@ class AuthenticationTest extends TestCase
         $response->assertStatus(200);
     }
 
+    public function test_login_screen_offers_google_role_selection(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('role=tenant')
+            ->assertSee('role=owner')
+            ->assertSee('Masuk sebagai Pemilik dengan Google');
+    }
+
     public function test_users_can_authenticate_using_the_login_screen(): void
     {
         $user = User::factory()->create();
