@@ -6,8 +6,7 @@
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
                     <a href="{{ route('dashboard') }}" class="brand">
-                        <img src="{{ asset('Kostopia.webp') }}" alt="Kostopia" class="h-10 w-10 object-contain">
-                        <span>Kostopia</span>
+                        <img src="{{ asset('Kostopia.webp') }}" alt="Kostopia" class="h-12 w-auto object-contain">
                     </a>
                 </div>
 

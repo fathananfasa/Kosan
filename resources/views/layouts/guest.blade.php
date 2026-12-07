@@ -8,7 +8,7 @@
     <body class="homey-shell min-h-screen">
         <main class="mx-auto grid min-h-screen max-w-7xl items-center gap-10 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(28rem,34rem)] lg:gap-20 lg:px-10 lg:py-12">
             <section class="hidden lg:block" aria-label="Tentang Kostopia">
-                <a href="{{ route('catalog.index') }}" class="brand"><img src="{{ asset('Kostopia.webp') }}" alt="Kostopia"><span>Kostopia</span></a>
+                <a href="{{ route('catalog.index') }}" class="brand"><img src="{{ asset('Kostopia.webp') }}" alt="Kostopia"></a>
                 <div class="mt-20 max-w-xl">
                     <p class="mb-5 text-sm font-bold uppercase tracking-[.16em] text-[var(--secondary)]">Tempat pulang dimulai dari sini</p>
                     <h1 class="text-6xl font-extrabold leading-[.98]">Cari kos yang <span class="text-[var(--primary)]">terasa pas.</span></h1>
@@ -21,7 +21,7 @@
                 </div>
             </section>
             <section class="w-full max-w-lg justify-self-center">
-                <a href="{{ route('catalog.index') }}" class="brand mx-auto lg:hidden"><img src="{{ asset('Kostopia.webp') }}" alt="Kostopia"><span>Kostopia</span></a>
+                <a href="{{ route('catalog.index') }}" class="brand mx-auto lg:hidden"><img src="{{ asset('Kostopia.webp') }}" alt="Kostopia"></a>
                 <div class="homey-card mt-7 p-6 sm:p-9 lg:mt-0">{{ $slot }}</div>
                 <p class="mt-5 text-center text-xs text-[var(--muted)]">Aman, jelas, dan langsung dengan pemilik kos.</p>
             </section>

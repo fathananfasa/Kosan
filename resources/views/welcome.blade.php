@@ -9,7 +9,7 @@
 <body class="homey-shell min-h-screen">
     <header class="homey-header border-b">
         <div class="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 sm:px-8">
-            <a href="/" class="brand"><img src="{{ asset('Kostopia.webp') }}" alt="Kostopia"><span>Kostopia</span></a>
+            <a href="/" class="brand"><img src="{{ asset('Kostopia.webp') }}" alt="Kostopia"></a>
             <nav class="flex items-center gap-1 text-sm">
                 <a href="{{ route('catalog.index') }}" class="nav-link">Jelajahi kos</a>
                 @auth

@@ -7,13 +7,17 @@
         <title>@yield('title', config('app.name', 'Kostopia')) — {{ config('app.name', 'Kostopia') }}</title>
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
+        <link rel="icon" type="image/png" href="{{ asset('favicon/favicon-96x96.png') }}" sizes="96x96">
+<link rel="icon" type="image/svg+xml" href="{{ asset('favicon/favicon.svg') }}">
+<link rel="shortcut icon" href="{{ asset('favicon/favicon.ico') }}">
+<link rel="apple-touch-icon" sizes="180x180" href="{{ asset('favicon/apple-touch-icon.png') }}">
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @stack('head')
     </head>
     <body class="homey-shell min-h-screen">
         <header class="homey-header sticky top-0 z-[1100] border-b">
             <div class="mx-auto flex min-h-[76px] max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-                <a href="{{ route('catalog.index') }}" class="brand"><img src="{{ asset('Kostopia.webp') }}" alt="Kostopia"><span>Kostopia</span></a>
+                <a href="{{ route('catalog.index') }}" class="brand"><img src="{{ asset('Kostopia.webp') }}" alt="Kostopia"></a>
                 <nav class="flex items-center gap-2 text-sm sm:gap-3">
                     <a href="{{ route('catalog.index') }}" class="rounded-full px-3 py-2 text-[var(--muted)] hover:text-[var(--ink)]">Cari kos</a>
                     @auth
